@@ -353,6 +353,278 @@ main {
     100% { transform: scale(1); }
 }
 
+/* Efectos visuales para Smart TV */
+.numero-nuevo {
+    animation: pulsoIntensivo 2s ease-in-out;
+}
+
+.letra-nueva {
+    animation: brilloLetra 2s ease-in-out;
+}
+
+@keyframes pulsoIntensivo {
+    0% { 
+        transform: scale(1); 
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        box-shadow: 0 0 20px rgba(255, 107, 107, 0.7);
+    }
+    25% { 
+        transform: scale(1.3); 
+        background: linear-gradient(45deg, #ffff00, #ffd700);
+        box-shadow: 0 0 40px rgba(255, 215, 0, 1);
+    }
+    50% { 
+        transform: scale(1.5); 
+        background: linear-gradient(45deg, #00ff00, #32cd32);
+        box-shadow: 0 0 60px rgba(50, 205, 50, 1);
+    }
+    75% { 
+        transform: scale(1.3); 
+        background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+        box-shadow: 0 0 40px rgba(255, 107, 107, 0.8);
+    }
+    100% { 
+        transform: scale(1); 
+        background: linear-gradient(45deg, #4ecdc4, #44a08d);
+        box-shadow: 0 0 20px rgba(68, 160, 141, 0.6);
+    }
+}
+
+@keyframes brilloLetra {
+    0% { 
+        color: white; 
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    }
+    25% { 
+        color: #ffff00; 
+        text-shadow: 0 0 20px rgba(255, 255, 0, 1);
+        transform: scale(1.2);
+    }
+    50% { 
+        color: #00ff00; 
+        text-shadow: 0 0 30px rgba(0, 255, 0, 1);
+        transform: scale(1.4);
+    }
+    75% { 
+        color: #ff6b6b; 
+        text-shadow: 0 0 20px rgba(255, 107, 107, 1);
+        transform: scale(1.2);
+    }
+    100% { 
+        color: white; 
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        transform: scale(1);
+    }
+}
+
+/* Alerta visual para Smart TV */
+.alerta-smart-tv {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    animation: aparecerAlerta 0.5s ease-out;
+}
+
+.alerta-contenido {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+    padding: 60px;
+    border-radius: 30px;
+    text-align: center;
+    box-shadow: 0 0 50px rgba(255, 107, 107, 0.8);
+    animation: pulsoAlerta 3s infinite;
+}
+
+.alerta-numero {
+    font-size: 8em;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 1);
+    margin-bottom: 20px;
+}
+
+.alerta-letra {
+    font-size: 4em;
+    font-weight: bold;
+    color: #ffff00;
+    text-shadow: 0 0 20px rgba(255, 255, 0, 1);
+    margin-bottom: 20px;
+}
+
+.alerta-texto {
+    font-size: 2.5em;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes aparecerAlerta {
+    0% { 
+        opacity: 0; 
+        transform: scale(0.3);
+    }
+    100% { 
+        opacity: 1; 
+        transform: scale(1);
+    }
+}
+
+@keyframes pulsoAlerta {
+    0% { 
+        transform: scale(1);
+        box-shadow: 0 0 50px rgba(255, 107, 107, 0.8);
+    }
+    50% { 
+        transform: scale(1.05);
+        box-shadow: 0 0 80px rgba(255, 107, 107, 1);
+    }
+    100% { 
+        transform: scale(1);
+        box-shadow: 0 0 50px rgba(255, 107, 107, 0.8);
+    }
+}
+
+/* Estilos específicos para Fire TV */
+.btn-audio {
+    background: linear-gradient(45deg, #FF5722, #E64A19);
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 50px;
+    font-size: 1.2em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(255, 87, 34, 0.4);
+    margin: 0 10px;
+}
+
+.btn-audio:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 87, 34, 0.6);
+}
+
+/* Alerta específica para Fire TV */
+.alerta-fire-tv {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 10000;
+    animation: aparecerFireTV 0.3s ease-out;
+}
+
+.alerta-contenido-fire {
+    background: linear-gradient(135deg, #FF5722, #FF9800, #FFC107);
+    padding: 80px;
+    border-radius: 40px;
+    text-align: center;
+    box-shadow: 0 0 100px rgba(255, 152, 0, 1);
+    border: 5px solid #fff;
+    animation: pulsoFireTV 1s infinite;
+}
+
+.alerta-fire-letra {
+    font-size: 6em;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 1);
+    margin-bottom: 10px;
+    animation: rotarLetra 2s infinite;
+}
+
+.alerta-fire-numero {
+    font-size: 12em;
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 0 50px rgba(255, 255, 255, 1);
+    margin: 20px 0;
+    animation: latirNumero 0.8s infinite;
+}
+
+.alerta-fire-texto {
+    font-size: 3em;
+    font-weight: bold;
+    color: #FFF;
+    text-shadow: 0 0 30px rgba(255, 255, 255, 0.8);
+    margin: 20px 0;
+}
+
+.alerta-fire-subtexto {
+    font-size: 2em;
+    font-weight: bold;
+    color: #FFEB3B;
+    text-shadow: 0 0 20px rgba(255, 235, 59, 1);
+    margin-top: 15px;
+}
+
+@keyframes aparecerFireTV {
+    0% { 
+        opacity: 0; 
+        transform: scale(0.1) rotate(-180deg);
+    }
+    100% { 
+        opacity: 1; 
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes pulsoFireTV {
+    0% { 
+        transform: scale(1);
+        box-shadow: 0 0 100px rgba(255, 152, 0, 1);
+    }
+    50% { 
+        transform: scale(1.02);
+        box-shadow: 0 0 150px rgba(255, 152, 0, 1);
+    }
+    100% { 
+        transform: scale(1);
+        box-shadow: 0 0 100px rgba(255, 152, 0, 1);
+    }
+}
+
+@keyframes rotarLetra {
+    0% { transform: rotate(0deg); }
+    25% { transform: rotate(5deg); }
+    75% { transform: rotate(-5deg); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes latirNumero {
+    0% { 
+        transform: scale(1);
+        color: #fff;
+    }
+    50% { 
+        transform: scale(1.1);
+        color: #FFEB3B;
+    }
+    100% { 
+        transform: scale(1);
+        color: #fff;
+    }
+}
+
+@keyframes vibrarFireTV {
+    0% { transform: translateX(0px); }
+    25% { transform: translateX(-2px); }
+    50% { transform: translateX(2px); }
+    75% { transform: translateX(-1px); }
+    100% { transform: translateX(0px); }
+}
+
 @media (max-width: 768px) {
     main {
         grid-template-columns: 1fr;

@@ -8,8 +8,111 @@ class BingoEspanol {
         this.intervalId = null;
         this.countdownId = null;
         this.tiempoRestante = 5.0;
+        this.audioHabilitado = false;
+        this.speechSynthesisDisponible = false;
         this.inicializarJuego();
         this.configurarEventos();
+        this.detectarCapacidadesAudio();
+    }
+
+    detectarCapacidadesAudio() {
+        // Detectar si speechSynthesis está disponible
+        this.speechSynthesisDisponible = 'speechSynthesis' in window;
+        
+        // Inicializar AudioContext para Fire TV
+        try {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        } catch (error) {
+            console.log('AudioContext no disponible:', error);
+        }
+        
+        // Mostrar botón de activar audio
+        this.mostrarBotonAudio();
+    }
+
+    mostrarBotonAudio() {
+        const botonAudio = document.createElement('button');
+        botonAudio.id = 'activarAudio';
+        botonAudio.className = 'btn-audio';
+        botonAudio.innerHTML = '🔊 ACTIVAR AUDIO';
+        botonAudio.onclick = () => this.activarAudioFireTV();
+        
+        const controls = document.querySelector('.controls');
+        controls.appendChild(botonAudio);
+    }
+
+    async activarAudioFireTV() {
+        try {
+            // Activar AudioContext para Fire TV
+            if (this.audioContext && this.audioContext.state === 'suspended') {
+                await this.audioContext.resume();
+            }
+            
+            // Probar speechSynthesis
+            if (this.speechSynthesisDisponible) {
+                speechSynthesis.cancel();
+                
+                const prueba = new SpeechSynthesisUtterance('Audio activado');
+                prueba.lang = 'es-ES';
+                prueba.rate = 0.8;
+                prueba.volume = 1.0;
+                
+                prueba.onstart = () => {
+                    this.audioHabilitado = true;
+                    document.getElementById('activarAudio').innerHTML = '🔊 AUDIO ACTIVO';
+                    document.getElementById('activarAudio').style.background = 'linear-gradient(45deg, #4CAF50, #45a049)';
+                    console.log('Audio activado correctamente');
+                };
+                
+                prueba.onerror = () => {
+                    console.log('Error en speechSynthesis, usando solo efectos visuales');
+                    this.audioHabilitado = false;
+                    this.configurarModoVisualFireTV();
+                };
+                
+                speechSynthesis.speak(prueba);
+            } else {
+                this.configurarModoVisualFireTV();
+            }
+            
+            // Reproducir tono de prueba
+            this.reproducirTonoFireTV(440, 0.5);
+            
+        } catch (error) {
+            console.log('Error activando audio:', error);
+            this.configurarModoVisualFireTV();
+        }
+    }
+
+    configurarModoVisualFireTV() {
+        this.audioHabilitado = false;
+        document.getElementById('activarAudio').innerHTML = '📺 MODO VISUAL';
+        document.getElementById('activarAudio').style.background = 'linear-gradient(45deg, #ff9800, #f57c00)';
+        alert('Usando modo visual para Fire TV - Los números se mostrarán con efectos visuales intensos');
+    }
+
+    reproducirTonoFireTV(frecuencia, duracion) {
+        if (!this.audioContext) return;
+        
+        try {
+            const oscilador = this.audioContext.createOscillator();
+            const ganancia = this.audioContext.createGain();
+            
+            oscilador.connect(ganancia);
+            ganancia.connect(this.audioContext.destination);
+            
+            oscilador.frequency.value = frecuencia;
+            oscilador.type = 'sine';
+            
+            ganancia.gain.setValueAtTime(0, this.audioContext.currentTime);
+            ganancia.gain.linearRampToValueAtTime(0.3, this.audioContext.currentTime + 0.1);
+            ganancia.gain.linearRampToValueAtTime(0, this.audioContext.currentTime + duracion);
+            
+            oscilador.start(this.audioContext.currentTime);
+            oscilador.stop(this.audioContext.currentTime + duracion);
+        } catch (error) {
+            console.log('Error reproduciendo tono:', error);
+        }
     }
 
     inicializarJuego() {
@@ -18,8 +121,8 @@ class BingoEspanol {
         this.numerosCantados = [];
         this.historial = [];
 
-        // Crear números del 1 al 99
-        for (let i = 1; i <= 99; i++) {
+        // Crear números del 1 al 90
+        for (let i = 1; i <= 90; i++) {
             this.numerosDisponibles.push(i);
         }
 
@@ -41,11 +144,11 @@ class BingoEspanol {
 
     crearTablero() {
         const columnas = {
-            'B': { inicio: 1, fin: 20 },
-            'I': { inicio: 21, fin: 40 },
-            'N': { inicio: 41, fin: 60 },
-            'G': { inicio: 61, fin: 80 },
-            'O': { inicio: 81, fin: 99 }
+            'B': { inicio: 1, fin: 18 },
+            'I': { inicio: 19, fin: 36 },
+            'N': { inicio: 37, fin: 54 },
+            'G': { inicio: 55, fin: 72 },
+            'O': { inicio: 73, fin: 90 }
         };
 
         Object.keys(columnas).forEach(letra => {
@@ -127,11 +230,11 @@ class BingoEspanol {
     }
 
     obtenerLetra(numero) {
-        if (numero >= 1 && numero <= 20) return 'B';
-        if (numero >= 21 && numero <= 40) return 'I';
-        if (numero >= 41 && numero <= 60) return 'N';
-        if (numero >= 61 && numero <= 80) return 'G';
-        if (numero >= 81 && numero <= 99) return 'O';
+        if (numero >= 1 && numero <= 18) return 'B';
+        if (numero >= 19 && numero <= 36) return 'I';
+        if (numero >= 37 && numero <= 54) return 'N';
+        if (numero >= 55 && numero <= 72) return 'G';
+        if (numero >= 73 && numero <= 90) return 'O';
         return '';
     }
 
@@ -194,26 +297,124 @@ class BingoEspanol {
     }
 
     async cantarNumero(numero, letra) {
+        // Siempre mostrar efecto visual
+        this.mostrarEfectoVisual(numero, letra);
+        
+        // Reproducir tono de notificación
+        this.reproducirTonoFireTV(800, 0.3);
+        
         try {
-            // Usar Web Speech API solo para decir el número
-            if ('speechSynthesis' in window) {
-                // Cancelar cualquier síntesis anterior
+            // Si el audio está habilitado, intentar síntesis de voz
+            if (this.audioHabilitado && this.speechSynthesisDisponible) {
                 speechSynthesis.cancel();
                 
+                // Esperar un poco para que se cancele la síntesis anterior
+                await new Promise(resolve => setTimeout(resolve, 150));
+                
+                const texto = `${numero}`;
+                const utterance = new SpeechSynthesisUtterance(texto);
+                utterance.lang = 'es-ES';
+                utterance.rate = 0.7;     // Más lenta para Fire TV
+                utterance.pitch = 1.1;    // Tono ligeramente más alto
+                utterance.volume = 1.0;   // Volumen máximo
+                
+                // Configuración específica para Fire TV
+                utterance.onstart = () => {
+                    console.log(`Cantando: ${numero}`);
+                };
+                
+                utterance.onerror = (event) => {
+                    console.log('Error en síntesis:', event);
+                    this.mostrarAlertaVisualFireTV(numero, letra);
+                };
+                
+                utterance.onend = () => {
+                    console.log('Síntesis completada');
+                };
+                
+                speechSynthesis.speak(utterance);
+                
+                // Fallback visual si no se reproduce en 1 segundo
                 setTimeout(() => {
-                    const texto = `${numero}`; // Solo el número
-                    const utterance = new SpeechSynthesisUtterance(texto);
-                    utterance.lang = 'es-ES';
-                    utterance.rate = 0.9;     // Velocidad clara
-                    utterance.pitch = 1.0;    // Tono normal
-                    utterance.volume = 1.0;   // Volumen máximo
-                    
-                    speechSynthesis.speak(utterance);
-                }, 100);
+                    if (speechSynthesis.speaking === false) {
+                        this.mostrarAlertaVisualFireTV(numero, letra);
+                    }
+                }, 1000);
+            } else {
+                // Modo solo visual para Fire TV
+                this.mostrarAlertaVisualFireTV(numero, letra);
             }
         } catch (error) {
-            console.log('Audio no disponible:', error);
+            console.log('Error en cantarNumero:', error);
+            this.mostrarAlertaVisualFireTV(numero, letra);
         }
+    }
+
+    mostrarEfectoVisual(numero, letra) {
+        // Efecto visual intenso para el número actual
+        const numeroDisplay = document.getElementById('numeroActual');
+        const letraDisplay = document.getElementById('letraActual');
+        
+        // Añadir clase de animación
+        numeroDisplay.classList.add('numero-nuevo');
+        letraDisplay.classList.add('letra-nueva');
+        
+        // Remover clase después de la animación
+        setTimeout(() => {
+            numeroDisplay.classList.remove('numero-nuevo');
+            letraDisplay.classList.remove('letra-nueva');
+        }, 2000);
+    }
+
+    mostrarAlertaVisual(numero, letra) {
+        // Mostrar alerta visual grande para Smart TV
+        const alerta = document.createElement('div');
+        alerta.className = 'alerta-smart-tv';
+        alerta.innerHTML = `
+            <div class="alerta-contenido">
+                <div class="alerta-numero">${numero}</div>
+                <div class="alerta-letra">${letra}</div>
+                <div class="alerta-texto">¡NUEVO NÚMERO!</div>
+            </div>
+        `;
+        
+        document.body.appendChild(alerta);
+        
+        // Remover alerta después de 3 segundos
+        setTimeout(() => {
+            if (alerta.parentNode) {
+                alerta.parentNode.removeChild(alerta);
+            }
+        }, 3000);
+    }
+
+    mostrarAlertaVisualFireTV(numero, letra) {
+        // Alerta específica para Fire TV con más duración y efectos
+        const alerta = document.createElement('div');
+        alerta.className = 'alerta-fire-tv';
+        alerta.innerHTML = `
+            <div class="alerta-contenido-fire">
+                <div class="alerta-fire-letra">${letra}</div>
+                <div class="alerta-fire-numero">${numero}</div>
+                <div class="alerta-fire-texto">🎯 NUEVO NÚMERO 🎯</div>
+                <div class="alerta-fire-subtexto">${this.numeroEnTexto(numero).toUpperCase()}</div>
+            </div>
+        `;
+        
+        document.body.appendChild(alerta);
+        
+        // Vibrar el contenido para llamar más la atención
+        setTimeout(() => {
+            const contenido = alerta.querySelector('.alerta-contenido-fire');
+            contenido.style.animation = 'vibrarFireTV 0.1s infinite';
+        }, 500);
+        
+        // Remover alerta después de 4 segundos
+        setTimeout(() => {
+            if (alerta.parentNode) {
+                alerta.parentNode.removeChild(alerta);
+            }
+        }, 4000);
     }
 
     reproducirTono(frecuencia, duracion, gananciaMax = 0.3) {
@@ -265,7 +466,7 @@ class BingoEspanol {
         }
 
         this.modoAutomatico = true;
-        this.tiempoRestante = 7.5;
+        this.tiempoRestante = 5.0;
         
         // Actualizar interfaz
         document.getElementById('modoAutomatico').textContent = 'DETENER AUTO';
@@ -321,7 +522,7 @@ class BingoEspanol {
             document.getElementById('countdown').textContent = 'PAUSADO';
         } else {
             // Reanudar
-            this.tiempoRestante = 7.5;
+            this.tiempoRestante = 5.0;
             this.iniciarCountdown();
             boton.textContent = 'PAUSAR';
             document.getElementById('statusAuto').textContent = 'Activo';
@@ -340,7 +541,7 @@ class BingoEspanol {
                 
                 // Si hay más números, reiniciar countdown
                 if (this.numerosDisponibles.length > 0 && this.modoAutomatico) {
-                    this.tiempoRestante = 7.5;
+                    this.tiempoRestante = 5.0;
                 } else {
                     this.detenerModoAutomatico();
                 }
@@ -355,13 +556,16 @@ class BingoEspanol {
 
 // Inicializar el juego cuando se carga la página
 document.addEventListener('DOMContentLoaded', () => {
-    new BingoEspanol();
+    bingoGame = new BingoEspanol();
+    window.bingo = bingoGame; // Referencia global para Fire TV
 });
 
-// Manejar clic en el audio context (requerido por navegadores modernos)
-document.addEventListener('click', function initAudio() {
-    if (window.bingo && window.bingo.audioContext && window.bingo.audioContext.state === 'suspended') {
-        window.bingo.audioContext.resume();
+// Guardar referencia global para depuración
+let bingoGame = null;
+
+// Manejar inicialización específica para Fire TV
+document.addEventListener('click', function initAudioFireTV() {
+    if (bingoGame && bingoGame.audioContext && bingoGame.audioContext.state === 'suspended') {
+        bingoGame.audioContext.resume();
     }
-    document.removeEventListener('click', initAudio);
-}, { once: true });
+}, { once: false });
