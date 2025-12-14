@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bingo Español</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 BINGO ESPAÑOL 🎯</h1>
+            <div class="controls">
+                <button id="sacarNumero" class="btn-primary">SACAR NÚMERO</button>
+                <button id="reiniciar" class="btn-secondary">REINICIAR JUEGO</button>
+            </div>
+        </header>
+
+        <main>
+            <!-- Columna 1: Número Actual -->
+            <div class="columna-actual">
+                <h2>Número Actual</h2>
+                <div class="numero-actual">
+                    <div class="numero-display">
+                        <span id="numeroActual">--</span>
+                    </div>
+                    <div class="letra-display">
+                        <span id="letraActual">-</span>
+                    </div>
+                    <div id="numeroTexto" class="numero-texto"></div>
+                </div>
+                <div class="contador">
+                    <span>Números cantados: <span id="contador">0</span>/99</span>
+                </div>
+            </div>
+
+            <!-- Columna 2: Tablero -->
+            <div class="columna-tablero">
+                <h2>Números del Bingo</h2>
+                <div class="tablero">
+                <div class="columna">
+                    <h3>B</h3>
+                    <div id="columna-B" class="numeros-columna"></div>
+                </div>
+                <div class="columna">
+                    <h3>I</h3>
+                    <div id="columna-I" class="numeros-columna"></div>
+                </div>
+                <div class="columna">
+                    <h3>N</h3>
+                    <div id="columna-N" class="numeros-columna"></div>
+                </div>
+                <div class="columna">
+                    <h3>G</h3>
+                    <div id="columna-G" class="numeros-columna"></div>
+                </div>
+                <div class="columna">
+                    <h3>O</h3>
+                    <div id="columna-O" class="numeros-columna"></div>
+                </div>
+                </div>
+            </div>
+
+            <!-- Columna 3: Historial -->
+            <div class="columna-historial">
+                <h2>Números Cantados</h2>
+                <div class="historial-panel">
+                    <div id="historial" class="historial"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

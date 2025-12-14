@@ -1,0 +1,321 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    color: #333;
+}
+
+.container {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: 20px;
+    margin-left: 10px;
+    margin-right: 10px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+h1 {
+    color: white;
+    font-size: 3em;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.controls {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.btn-primary, .btn-secondary {
+    padding: 15px 30px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-transform: uppercase;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+    color: white;
+    box-shadow: 0 4px 15px rgba(238, 90, 82, 0.4);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(238, 90, 82, 0.6);
+}
+
+.btn-primary:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-secondary {
+    background: linear-gradient(45deg, #4ecdc4, #44a08d);
+    color: white;
+    box-shadow: 0 4px 15px rgba(68, 160, 141, 0.4);
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(68, 160, 141, 0.6);
+}
+
+main {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    gap: 20px;
+    width: 100%;
+    height: calc(100vh - 200px);
+    align-items: start;
+}
+
+.columna-actual, .columna-tablero, .columna-historial {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.columna-actual h2, .columna-tablero h2, .columna-historial h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: 15px;
+    font-size: 1.5em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.numero-actual {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    animation: fadeIn 0.5s ease-in;
+    margin-bottom: 20px;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.numero-display {
+    font-size: 4em;
+    font-weight: bold;
+    color: #ff6b6b;
+    margin-bottom: 10px;
+}
+
+.letra-display {
+    font-size: 2em;
+    font-weight: bold;
+    color: #4ecdc4;
+    margin-bottom: 15px;
+}
+
+.numero-texto {
+    font-size: 1.2em;
+    color: #666;
+    font-style: italic;
+}
+
+.tablero {
+    display: flex;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    gap: 15px;
+    height: 100%;
+    justify-content: space-between;
+}
+
+.columna {
+    flex: 1;
+    text-align: center;
+}
+
+.columna h3 {
+    font-size: 2em;
+    margin-bottom: 20px;
+    padding: 10px;
+    border-radius: 10px;
+    color: white;
+    font-weight: bold;
+}
+
+.columna:nth-child(1) h3 { background: #ff6b6b; }
+.columna:nth-child(2) h3 { background: #4ecdc4; }
+.columna:nth-child(3) h3 { background: #45b7d1; }
+.columna:nth-child(4) h3 { background: #f9ca24; }
+.columna:nth-child(5) h3 { background: #6c5ce7; }
+
+.numeros-columna {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.numero {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 1px auto;
+    border-radius: 50%;
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    font-weight: bold;
+    font-size: 0.85em;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.numero:hover {
+    transform: scale(1.1);
+}
+
+.numero.cantado {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+    color: white;
+    border-color: #ff6b6b;
+    animation: numeroSeleccionado 0.5s ease;
+}
+
+@keyframes numeroSeleccionado {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+.contador {
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    font-size: 1.1em;
+    font-weight: bold;
+    color: #333;
+}
+
+.historial-panel {
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    height: 100%;
+    overflow-y: auto;
+}
+
+.contador {
+    font-size: 1.3em;
+    font-weight: bold;
+    margin-bottom: 20px;
+    text-align: center;
+    color: #333;
+}
+
+.ultimos-numeros h4 {
+    margin-bottom: 15px;
+    color: #333;
+}
+
+.historial {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(45px, 1fr));
+    gap: 8px;
+    max-height: calc(100vh - 300px);
+    overflow-y: auto;
+}
+
+.numero-historial {
+    width: 45px;
+    height: 45px;
+    background: #e9ecef;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1em;
+    font-weight: bold;
+    color: #333;
+    margin: 0 auto;
+}
+
+.numero-reciente {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+    color: white;
+    animation: nuevoNumero 1s ease;
+}
+
+@keyframes nuevoNumero {
+    0% { transform: scale(0); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+@media (max-width: 768px) {
+    main {
+        grid-template-columns: 1fr;
+        gap: 15px;
+        height: auto;
+    }
+    
+    h1 {
+        font-size: 2em;
+    }
+    
+    .controls {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .tablero {
+        padding: 15px;
+        gap: 8px;
+        height: auto;
+    }
+    
+    .numero {
+        width: 30px;
+        height: 30px;
+        font-size: 0.7em;
+        margin: 0.5px auto;
+    }
+    
+    .historial {
+        grid-template-columns: repeat(auto-fit, minmax(35px, 1fr));
+    }
+    
+    .numero-historial {
+        width: 35px;
+        height: 35px;
+        font-size: 0.8em;
+    }
+}
