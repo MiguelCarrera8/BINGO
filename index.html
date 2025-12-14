@@ -12,7 +12,13 @@
             <h1>🎯 BINGO ESPAÑOL 🎯</h1>
             <div class="controls">
                 <button id="sacarNumero" class="btn-primary">SACAR NÚMERO</button>
+                <button id="modoAutomatico" class="btn-auto">MODO AUTOMÁTICO</button>
+                <button id="pausarReanudar" class="btn-pause" disabled>PAUSAR</button>
                 <button id="reiniciar" class="btn-secondary">REINICIAR JUEGO</button>
+            </div>
+            <div class="auto-info" id="autoInfo" style="display: none;">
+                <span>Modo automático: <span id="statusAuto">Detenido</span></span>
+                <span> | Próximo número en: <span id="countdown">--</span>s</span>
             </div>
         </header>
 

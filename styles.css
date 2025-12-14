@@ -85,6 +85,79 @@ h1 {
     box-shadow: 0 6px 20px rgba(68, 160, 141, 0.6);
 }
 
+.btn-auto {
+    background: linear-gradient(45deg, #f093fb, #f5576c);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+    margin: 0 5px;
+}
+
+.btn-auto:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(245, 87, 108, 0.6);
+}
+
+.btn-auto.btn-stop {
+    background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+}
+
+.btn-pause {
+    background: linear-gradient(45deg, #feca57, #ff9ff3);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(254, 202, 87, 0.4);
+    margin: 0 5px;
+}
+
+.btn-pause:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(254, 202, 87, 0.6);
+}
+
+.btn-pause:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.auto-info {
+    text-align: center;
+    margin-top: 15px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    color: #333;
+    font-weight: bold;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.auto-info span {
+    margin: 0 10px;
+}
+
+#statusAuto {
+    color: #27ae60;
+}
+
+#countdown {
+    color: #e74c3c;
+    font-size: 1.2em;
+}
+
 main {
     display: grid;
     grid-template-columns: 1fr 2fr 1fr;

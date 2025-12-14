@@ -4,6 +4,10 @@ class BingoEspanol {
         this.numerosCantados = [];
         this.historial = [];
         this.audioContext = null;
+        this.modoAutomatico = false;
+        this.intervalId = null;
+        this.countdownId = null;
+        this.tiempoRestante = 5.0;
         this.inicializarJuego();
         this.configurarEventos();
     }
@@ -30,6 +34,9 @@ class BingoEspanol {
         
         // Habilitar botón de sacar número
         document.getElementById('sacarNumero').disabled = false;
+        
+        // Resetear modo automático
+        this.detenerModoAutomatico();
     }
 
     crearTablero() {
@@ -59,6 +66,14 @@ class BingoEspanol {
     configurarEventos() {
         document.getElementById('sacarNumero').addEventListener('click', () => {
             this.sacarNumero();
+        });
+
+        document.getElementById('modoAutomatico').addEventListener('click', () => {
+            this.toggleModoAutomatico();
+        });
+
+        document.getElementById('pausarReanudar').addEventListener('click', () => {
+            this.togglePausaReanudar();
         });
 
         document.getElementById('reiniciar').addEventListener('click', () => {
@@ -180,43 +195,18 @@ class BingoEspanol {
 
     async cantarNumero(numero, letra) {
         try {
-            // Inicializar AudioContext si no existe
-            if (!this.audioContext) {
-                this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            }
-
-            // Generar sonido de notificación más fuerte
-            const frecuenciaBase = 523; // Do5 - más agudo y claro
-            const duracion = 1.0;
-            
-            // Crear diferentes tonos según la letra con mejor diferenciación
-            const frecuencias = {
-                'B': frecuenciaBase * 0.75,  // Más grave
-                'I': frecuenciaBase * 0.85,
-                'N': frecuenciaBase,         // Tono base
-                'G': frecuenciaBase * 1.15,
-                'O': frecuenciaBase * 1.3    // Más agudo
-            };
-            
-            // Reproducir secuencia de tonos para llamar la atención
-            this.reproducirSecuenciaTonos(frecuencias[letra]);
-            
-            // Usar Web Speech API con configuración mejorada
+            // Usar Web Speech API solo para decir el número
             if ('speechSynthesis' in window) {
                 // Cancelar cualquier síntesis anterior
                 speechSynthesis.cancel();
                 
                 setTimeout(() => {
-                    const texto = `${numero}`;
+                    const texto = `${numero}`; // Solo el número
                     const utterance = new SpeechSynthesisUtterance(texto);
                     utterance.lang = 'es-ES';
-                    utterance.rate = 0.8;     // Velocidad normal
+                    utterance.rate = 0.9;     // Velocidad clara
                     utterance.pitch = 1.0;    // Tono normal
                     utterance.volume = 1.0;   // Volumen máximo
-                    
-                    // Eventos para debugging
-                    utterance.onstart = () => console.log(`Cantando: ${texto}`);
-                    utterance.onerror = (e) => console.log('Error de síntesis:', e);
                     
                     speechSynthesis.speak(utterance);
                 }, 100);
@@ -258,6 +248,108 @@ class BingoEspanol {
         } catch (error) {
             console.log('Error en secuencia de tonos:', error);
         }
+    }
+
+    toggleModoAutomatico() {
+        if (this.modoAutomatico) {
+            this.detenerModoAutomatico();
+        } else {
+            this.iniciarModoAutomatico();
+        }
+    }
+
+    iniciarModoAutomatico() {
+        if (this.numerosDisponibles.length === 0) {
+            alert('No hay números disponibles para el modo automático.');
+            return;
+        }
+
+        this.modoAutomatico = true;
+        this.tiempoRestante = 7.5;
+        
+        // Actualizar interfaz
+        document.getElementById('modoAutomatico').textContent = 'DETENER AUTO';
+        document.getElementById('modoAutomatico').classList.add('btn-stop');
+        document.getElementById('pausarReanudar').disabled = false;
+        document.getElementById('sacarNumero').disabled = true;
+        document.getElementById('autoInfo').style.display = 'block';
+        document.getElementById('statusAuto').textContent = 'Activo';
+        
+        this.iniciarCountdown();
+    }
+
+    detenerModoAutomatico() {
+        this.modoAutomatico = false;
+        
+        // Limpiar intervalos
+        if (this.intervalId) {
+            clearInterval(this.intervalId);
+            this.intervalId = null;
+        }
+        if (this.countdownId) {
+            clearInterval(this.countdownId);
+            this.countdownId = null;
+        }
+        
+        // Actualizar interfaz
+        document.getElementById('modoAutomatico').textContent = 'MODO AUTOMÁTICO';
+        document.getElementById('modoAutomatico').classList.remove('btn-stop');
+        document.getElementById('pausarReanudar').disabled = true;
+        document.getElementById('pausarReanudar').textContent = 'PAUSAR';
+        document.getElementById('sacarNumero').disabled = false;
+        document.getElementById('autoInfo').style.display = 'none';
+        document.getElementById('statusAuto').textContent = 'Detenido';
+        document.getElementById('countdown').textContent = '--';
+    }
+
+    togglePausaReanudar() {
+        const boton = document.getElementById('pausarReanudar');
+        
+        if (boton.textContent === 'PAUSAR') {
+            // Pausar
+            if (this.intervalId) {
+                clearInterval(this.intervalId);
+                this.intervalId = null;
+            }
+            if (this.countdownId) {
+                clearInterval(this.countdownId);
+                this.countdownId = null;
+            }
+            
+            boton.textContent = 'REANUDAR';
+            document.getElementById('statusAuto').textContent = 'Pausado';
+            document.getElementById('countdown').textContent = 'PAUSADO';
+        } else {
+            // Reanudar
+            this.tiempoRestante = 7.5;
+            this.iniciarCountdown();
+            boton.textContent = 'PAUSAR';
+            document.getElementById('statusAuto').textContent = 'Activo';
+        }
+    }
+
+    iniciarCountdown() {
+        this.actualizarCountdown();
+        
+        this.countdownId = setInterval(() => {
+            this.tiempoRestante -= 0.1;
+            this.actualizarCountdown();
+            
+            if (this.tiempoRestante <= 0) {
+                this.sacarNumero();
+                
+                // Si hay más números, reiniciar countdown
+                if (this.numerosDisponibles.length > 0 && this.modoAutomatico) {
+                    this.tiempoRestante = 7.5;
+                } else {
+                    this.detenerModoAutomatico();
+                }
+            }
+        }, 100);
+    }
+
+    actualizarCountdown() {
+        document.getElementById('countdown').textContent = this.tiempoRestante.toFixed(1);
     }
 }
 
